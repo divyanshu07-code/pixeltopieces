@@ -70,8 +70,10 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     const grandTotal = Math.round((subtotal + shippingFee + taxAmount) * 100) / 100;
 
     // Generate formatted Order Number: PXP-2026-XXXX
-    const existingCount = await prisma.order.count();
-    const orderNumber = `PXP-2026-${String(1001 + existingCount).padStart(4, '0')}`;
+    const [number] = await prisma.$queryRaw<{ value: bigint }[]>`
+      SELECT nextval('order_number_seq') AS value
+    `;
+    const orderNumber = `PXP-2026-${String(number.value).padStart(4, '0')}`;
 
     const customerId = (req.session as any)?.customerId || null;
 
